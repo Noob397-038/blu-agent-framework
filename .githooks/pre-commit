@@ -1,0 +1,15 @@
+#!/bin/sh
+# Runs the full test suite; a failing suite blocks the commit.
+# Enabled per clone with: git config core.hooksPath .githooks
+cd "$(git rev-parse --show-toplevel)" || exit 1
+PY=python3
+[ -x "$HOME/blu-dev/venv/bin/python" ] && PY="$HOME/blu-dev/venv/bin/python"     # the build laptop's venv
+echo "pre-commit: running the full test suite..."
+if output=$(PYTHONFAULTHANDLER=1 "$PY" -m unittest discover tests 2>&1); then
+    echo "$output" | tail -n 3
+    exit 0
+fi
+echo "$output" | tail -n 60
+echo
+echo "pre-commit: tests failed, commit aborted."
+exit 1

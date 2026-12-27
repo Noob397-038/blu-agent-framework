@@ -1,0 +1,29 @@
+[Unit]
+Description=Blu's cloud brain (OpenRouter, for the tasks the admin gives a cloud model; asked by Blu Engine only)
+After=blu-vault.service network-online.target
+Wants=blu-vault.service network-online.target
+
+[Service]
+User=blu-cloud
+Group=blu-cloud
+SupplementaryGroups=blu-sockets
+Environment=PYTHONPATH=/opt/blu:/opt/blu/lib PYTHONDONTWRITEBYTECODE=1
+ExecStart=/usr/bin/python3 -m blu.cloud.service
+UMask=0007
+# It needs the internet (OpenRouter's API): it reaches nothing of Blu's but its key in the vault (read for each call,
+# never kept) and the audio pieces Blu Engine hands it (read-only). Its traffic is the "Cloud brain" circuit.
+IPAccounting=yes
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/run/blu /var/lib/blu/audit
+ReadOnlyPaths=/var/lib/blu/room/quarantine
+InaccessiblePaths=-/var/lib/blu/vault -/var/lib/blu/room/memory -/var/lib/blu/room/jobs -/var/lib/blu/reach
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

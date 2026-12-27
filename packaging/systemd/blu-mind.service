@@ -1,0 +1,25 @@
+[Unit]
+Description=Blu (the agent), in its airtight room: no network, fixed forms only
+After=blu-engine.service blu-gate.service blu-vault.service
+Wants=blu-engine.service blu-gate.service blu-vault.service
+
+[Service]
+User=blu-mind
+Group=blu-mind
+SupplementaryGroups=blu-sockets blu-out
+Environment=PYTHONPATH=/opt/blu:/opt/blu/lib PYTHONDONTWRITEBYTECODE=1
+ExecStart=/usr/bin/python3 -m blu.mind.service
+UMask=0022
+# Blu has no network at all (plan v1 section 1.2): everything outside reaches it as fixed forms in in/.
+PrivateNetwork=yes
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/run/blu /var/lib/blu/room/out /var/lib/blu/room/jobs /var/lib/blu/room/memory /var/lib/blu/room/handoff /var/lib/blu/audit
+ReadOnlyPaths=/var/lib/blu/room/in
+InaccessiblePaths=-/var/lib/blu/room/quarantine -/var/lib/blu/room/rejected -/var/lib/blu/vault
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

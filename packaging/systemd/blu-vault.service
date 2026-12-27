@@ -1,0 +1,24 @@
+[Unit]
+Description=Blu's vault (secrets, each readable by its one doer)
+
+[Service]
+User=blu-vault
+Group=blu-vault
+SupplementaryGroups=blu-sockets
+Environment=PYTHONPATH=/opt/blu:/opt/blu/lib PYTHONDONTWRITEBYTECODE=1
+ExecStart=/usr/bin/python3 -m blu.vault.service
+UMask=0077
+PrivateNetwork=yes
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/run/blu /var/lib/blu/vault /var/lib/blu/audit
+InaccessiblePaths=-/var/lib/blu/room
+# The open store lives only in memory: never swapped out unencrypted (Blu AOS's swap is encrypted), never dumped.
+LimitCORE=0
+MemoryDenyWriteExecute=yes
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

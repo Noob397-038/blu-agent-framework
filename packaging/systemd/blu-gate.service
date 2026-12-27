@@ -1,0 +1,23 @@
+[Unit]
+Description=Blu's gate 2 (outside content into fixed forms) and the circuit breakers (watch-only)
+After=blu-engine.service
+Wants=blu-engine.service
+
+[Service]
+User=blu-gate
+Group=blu-gate
+SupplementaryGroups=blu-sockets blu-drop
+Environment=PYTHONPATH=/opt/blu:/opt/blu/lib PYTHONDONTWRITEBYTECODE=1
+ExecStart=/usr/bin/python3 -m blu.gate.service
+UMask=0027
+PrivateNetwork=yes
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/run/blu /var/lib/blu/room/quarantine /var/lib/blu/room/in /var/lib/blu/room/rejected /var/lib/blu/breakers /var/lib/blu/audit
+InaccessiblePaths=-/var/lib/blu/vault -/var/lib/blu/room/memory -/var/lib/blu/room/jobs
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

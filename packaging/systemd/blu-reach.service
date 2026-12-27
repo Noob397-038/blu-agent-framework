@@ -1,0 +1,27 @@
+[Unit]
+Description=Blu's messenger (reads the admin's mail and messages to Blu, answers the admin only)
+After=blu-vault.service network-online.target
+Wants=blu-vault.service network-online.target
+
+[Service]
+User=blu-reach
+Group=blu-reach
+SupplementaryGroups=blu-sockets blu-out
+Environment=PYTHONPATH=/opt/blu:/opt/blu/lib PYTHONDONTWRITEBYTECODE=1
+ExecStart=/usr/bin/python3 -m blu.reach.service
+UMask=0027
+# It needs the internet (Gmail, Telegram, Discord): it is the one of Blu's services that has it, and reaches nothing of
+# Blu's but the vault (its own secrets), in/reach (what it hands over) and out/reach (Blu's answers).
+IPAccounting=yes
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/run/blu /var/lib/blu/reach /var/lib/blu/room/in/reach /var/lib/blu/room/out/reach /var/lib/blu/audit
+InaccessiblePaths=-/var/lib/blu/vault -/var/lib/blu/room/memory -/var/lib/blu/room/jobs -/var/lib/blu/room/quarantine
+Restart=on-failure
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target

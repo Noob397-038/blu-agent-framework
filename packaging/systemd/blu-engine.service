@@ -1,0 +1,29 @@
+[Unit]
+Description=Blu Engine (runs Blu's models; no network of its own: a cloud model is asked through blu-cloud)
+After=local-fs.target
+
+[Service]
+User=blu-engine
+Group=blu-engine
+SupplementaryGroups=blu-sockets blu-drop blu-out
+Environment=PYTHONPATH=/opt/blu:/opt/blu/lib BLU_BIN=/opt/blu/bin PYTHONDONTWRITEBYTECODE=1
+ExecStart=/usr/bin/python3 -m blu.engine.service
+UMask=0007
+# The engine has no network: its runners are inside Blu's room. A task the admin gave a cloud model goes to
+# blu-cloud over its socket (/run/blu/cloud.sock).
+PrivateNetwork=yes
+IPAccounting=yes
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/run/blu /var/lib/blu/engine /var/lib/blu/room/out /var/lib/blu/audit
+ReadOnlyPaths=/var/lib/bluaos/models /var/lib/blu/room/quarantine
+InaccessiblePaths=-/var/lib/blu/vault -/var/lib/blu/room/memory -/var/lib/blu/room/jobs
+# One big model at a time; the engine as a whole is held to this much memory.
+MemoryHigh=9G
+Nice=5
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
